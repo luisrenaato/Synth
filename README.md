@@ -89,11 +89,11 @@ Nas letras com movimento, faça o gesto de forma ampla e sem pressa, com a mão 
 
 | Tecnologia | Uso |
 |---|---|
-| <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg" width="18"> JavaScript (puro) | Reconhecimento, classificação dos sinais e interface |
-| <img src="https://cdn.jsdelivr.net/npm/simple-icons@v13/icons/mediapipe.svg" width="18"> MediaPipe Hands | Detecção dos pontos da mão na imagem da câmera |
+| JavaScript (puro) | Reconhecimento, classificação dos sinais e interface |
+| MediaPipe Hands | Detecção dos pontos da mão na imagem da câmera |
 | Web Speech API | Síntese de voz que fala as letras |
-| <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/html5/html5-original.svg" width="18"> <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/css3/css3-original.svg" width="18"> HTML5 e CSS3 | Interface (vídeo em tela cheia, painel lateral e avisos) |
-| <img src="https://cdn.jsdelivr.net/npm/simple-icons@v13/icons/googlefonts.svg" width="18"> Google Fonts | Fonte Outfit |
+| HTML5 e CSS3 | Interface (vídeo em tela cheia, painel lateral e avisos) |
+| Google Fonts | Fonte Outfit |
 
 
 ---
