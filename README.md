@@ -21,24 +21,55 @@ Além das letras estáticas, o projeto reconhece as letras que exigem movimento 
 | Alfabeto completo | Letras estáticas e as letras com movimento (Ç, H, J, K, Z) |
 | Voz alta | Fala a letra reconhecida e as frases do treino |
 | Modo treino | Sorteia uma letra, confere o sinal do usuário e conta os acertos |
-| Calibração pessoal | Grava até 30 amostras por letra para o sistema aprender o sinal de cada pessoa; as amostras ficam salvas no navegador |
+| Calibração pessoal | Grava amostras do sinal de cada pessoa (30 por gravação, até 120 guardadas por letra) para o sistema aprender o jeito dela; as amostras ficam salvas no navegador |
 | Painel do alfabeto | Grade com todas as letras, o significado de cada sinal e a indicação de quais têm movimento |
 | Tema claro e escuro | Acompanha a preferência do sistema |
 
 
 ---
 
-## 🖐️ As letras com movimento
+## 🤟 Alfabeto em Libras
 
-| Letra | Como é o sinal |
-|---|---|
-| J | Mindinho para cima, desenhando um J |
-| K | Dois dedos em V, subindo |
-| H | Dois dedos girando |
-| Ç | Mão em C balançando |
-| Z | Indicador desenhando um Z |
+O alfabeto do Synth tem 27 sinais: as 26 letras de A a Z e o Ç. O reconhecimento funciona de dois jeitos:
 
-Faça o movimento de forma ampla e sem pressa, com a mão inteira visível.
+- **Pela pose (22 letras):** o sistema mede o estado de cada dedo — esticado, meio curvado ou fechado — junto com a posição do polegar e a orientação da mão (para cima, para baixo ou de lado). A letra só é confirmada quando a mesma pose se repete por 10 quadros seguidos (a trava de estabilidade), para não trocar de letra a cada tremida da mão.
+- **Pelo movimento (5 letras: Ç, H, J, K e Z):** essas começam numa pose conhecida e são confirmadas pela trajetória da mão nos instantes seguintes — o desenho no ar, a subida, a rotação ou o balanço. Se a mão está se mexendo numa pose que pode virar letra com movimento, o sistema espera o movimento terminar antes de aceitar a letra estática.
+
+Por cima das regras, vale a calibração pessoal: quem grava amostras de uma letra (30 por gravação, até 120 guardadas por letra, salvas no navegador) passa a ser reconhecido pela comparação com as próprias amostras, e não mais pela regra geral. Nas letras com movimento, a calibração grava a pose base (o J, por exemplo, grava o I).
+
+O projeto está em desenvolvimento e o reconhecimento vai sendo refinado letra a letra. Pares parecidos — como D e G, U e R, T e W — se diferenciam por detalhes finos de posição, e é nesses casos que a calibração pessoal mais ajuda.
+
+| Letra | Como fazer | No Synth |
+|---|---|---|
+| A | Punho fechado, com o polegar esticado para cima. | Pose: os quatro dedos fechados e o polegar afastado. |
+| B | Mão aberta, dedos juntos para cima e polegar dobrado sobre a palma. | Pose: os quatro dedos esticados e o polegar recolhido junto à palma. |
+| C | Mão curvada em forma de C. | Pose: os quatro dedos meio curvados, com o polegar a meia distância da ponta do indicador. |
+| Ç | Mão em C, balançando levemente. | Movimento: a pose do C se mantém enquanto o pulso balança de um lado para o outro, sem sair do lugar. A calibração grava a pose base (C). |
+| D | Indicador para cima; os outros dedos fechados e o polegar encostado neles. | Pose: só o indicador esticado, com a ponta do polegar encostada no dedo médio. |
+| E | Punho fechado, com o polegar dobrado por baixo dos dedos. | Pose: punho fechado com o polegar recolhido, sem cruzar na frente dos dedos (se cruzar, vira S). |
+| F | Polegar e indicador formam um círculo; os outros dedos esticados para cima. | Pose: pinça entre polegar e indicador, com médio, anelar e mindinho esticados. |
+| G | Indicador para cima, com os outros dedos e o polegar fechados ao lado. | Pose: só o indicador esticado, com o polegar longe do dedo médio (é o detalhe que separa o G do D). |
+| H | Indicador e médio esticados, girando. | Movimento: a pose do V (ou do U) se mantém enquanto a mão gira; o sistema mede a rotação. A calibração grava a pose base (V). |
+| I | Punho fechado com o mindinho para cima. | Pose: só o mindinho esticado e o polegar recolhido. |
+| J | Mindinho para cima, desenhando um J no ar. | Movimento: a pose do I se mantém enquanto a ponta do mindinho desenha o J; o sistema acompanha o caminho do dedo. A calibração grava a pose base (I). |
+| K | Indicador e médio esticados e separados, subindo. | Movimento: a pose do V (ou do U) se mantém enquanto a mão sobe; o sistema mede o deslocamento para cima. A calibração grava a pose base (V). |
+| L | Indicador para cima e polegar para o lado, formando um L. | Pose: só o indicador esticado, com o polegar bem afastado. |
+| M | Mão virada para baixo, com três dedos esticados (indicador, médio e anelar). | Pose com orientação: a mão apontando para baixo, com três dedos esticados. |
+| N | Mão virada para baixo, com dois dedos esticados (indicador e médio). | Pose com orientação: a mão apontando para baixo, com dois dedos esticados. |
+| O | Dedos curvados tocando o polegar, formando um O. | Pose: pinça entre polegar e indicador, com os demais dedos fechados. |
+| P | Mão de lado, com indicador e médio esticados apontando para o lado. | Pose com orientação: a mão de lado, na horizontal, com dois dedos esticados. |
+| Q | Mão virada para baixo, com o indicador apontando para baixo. | Pose com orientação: a mão apontando para baixo, com só o indicador esticado. |
+| R | Indicador e médio cruzados, para cima. | Pose: dois dedos esticados e juntos, com o cruzamento detectado pela posição relativa das pontas (é o que separa o R do U). |
+| S | Punho fechado, com o polegar cruzado na frente dos dedos. | Pose: punho fechado com o polegar atravessado na frente dos dedos (é o que separa o S do A e do E). |
+| T | Dedos esticados juntos para cima, com o polegar dobrado na frente. | Pose: indicador, médio e anelar esticados, com indicador e médio bem juntos (é o que separa o T do W). |
+| U | Indicador e médio esticados e juntos, para cima. | Pose: dois dedos esticados e unidos, sem cruzar. |
+| V | Indicador e médio esticados e separados, em V. | Pose: dois dedos esticados e afastados um do outro. |
+| W | Indicador, médio e anelar esticados e separados. | Pose: três dedos esticados, com indicador e médio afastados (é o que separa o W do T). |
+| X | Mão de lado, com o indicador dobrado em gancho e os outros dedos fechados. | Pose: o indicador meio curvado, em gancho, e os outros dedos fechados. |
+| Y | Polegar e mindinho esticados, com os outros dedos fechados. | Pose: só o mindinho esticado, com o polegar bem afastado (é o que separa o Y do I). |
+| Z | Indicador para cima, desenhando um Z no ar. | Movimento: a pose do D (ou do G) se mantém enquanto a ponta do indicador desenha um Z; o sistema confere se o caminho passou pelos quatro cantos do desenho. A calibração grava a pose base (D). |
+
+Nas letras com movimento, faça o gesto de forma ampla e sem pressa, com a mão inteira visível para a câmera.
 
 
 ---
