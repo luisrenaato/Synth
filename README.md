@@ -2,7 +2,9 @@
 
 Aplicativo web que reconhece o alfabeto manual de Libras pela câmera, mostra a letra na tela e a fala em voz alta — incluindo as letras com movimento e um modo treino.
 
-![JavaScript](https://img.shields.io/badge/JavaScript--F7DF1E?style=flat&logo=javascript&logoColor=black) ![MediaPipe](https://img.shields.io/badge/MediaPipe-Hands-0097A7?style=flat) ![Web Speech API](https://img.shields.io/badge/Web Speech API-voz-blue?style=flat)
+<a href="https://developer.mozilla.org/pt-BR/docs/Web/JavaScript"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg" width="30" alt="JavaScript"></a> <a href="https://developers.google.com/mediapipe"><img src="https://cdn.jsdelivr.net/npm/simple-icons@v13/icons/mediapipe.svg" width="30" alt="MediaPipe"></a>
+
+![Web Speech API](https://img.shields.io/badge/Web Speech API-voz-blue?style=flat)
 
 ## 📋 Sobre
 
