@@ -8,7 +8,7 @@ Aplicativo web que reconhece o alfabeto manual de Libras pela câmera, mostra a 
 
 ## 📋 Sobre
 
-O Libras ao Vivo usa a câmera do computador ou do celular para acompanhar os pontos da mão em tempo real e classificar o sinal feito. Quando uma letra é reconhecida com estabilidade, ela aparece em destaque na tela e é falada em voz alta pela síntese de voz do navegador.
+O Synth usa a câmera do computador ou do celular para acompanhar os pontos da mão em tempo real e classificar o sinal feito. Quando uma letra é reconhecida com estabilidade, ela aparece em destaque na tela e é falada em voz alta pela síntese de voz do navegador.
 
 Além das letras estáticas, o projeto reconhece as letras que exigem movimento — Ç, H, J, K e Z — analisando a trajetória recente da mão. E como cada pessoa faz os sinais de um jeito, o sistema permite **ensinar as próprias letras**: o usuário grava amostras do seu sinal e o classificador passa a reconhecê-lo.
 
@@ -117,3 +117,20 @@ Se a câmera não abrir, teste o `teste-camera.html` do mesmo jeito para isolar 
 ## 📌 Status
 
 Protótipo funcional e em evolução, com reconhecimento, treino e calibração pessoal operando no navegador.
+
+---
+
+## 🔒 Privacidade
+
+O reconhecimento roda no navegador: a imagem da câmera é processada localmente para detectar os pontos da mão e não é enviada para um servidor do projeto. As amostras da calibração pessoal ficam salvas no próprio navegador (armazenamento local); limpar os dados do site apaga essa calibração.
+
+## ⚠️ Limitações conhecidas
+
+- É um protótipo de estudo, não um tradutor completo de Libras: ele reconhece o alfabeto manual (datilologia), não frases nem sinais do vocabulário.
+- Boa iluminação, mão inteira visível e fundo simples melhoram bastante o reconhecimento.
+- Letras parecidas (como D/G, U/R e T/W) podem confundir a regra geral; a calibração pessoal ajuda nesses casos.
+- A síntese de voz depende das vozes disponíveis no navegador e no sistema operacional.
+
+## 👨🏻‍💻 Autor
+
+Desenvolvido por [Luis Renato Silva Fernandes](https://github.com/luisrenaato), estudante de Engenharia de Software, como projeto de acessibilidade e estudo de visão computacional no navegador.
