@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Libras ao vivo</title>
+<meta name="theme-color" content="#0b0d11">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0d11'/%3E%3Ctext x='32' y='44' font-family='Arial' font-size='36' font-weight='bold' fill='%2338bdf8' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
+<meta name="description" content="Reconhecimento do alfabeto manual de Libras pela câmera, com voz e modo treino.">
+<meta property="og:title" content="Synth — Libras ao vivo">
+<meta property="og:description" content="Reconhecimento do alfabeto manual de Libras pela câmera, com voz e modo treino.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://luisrenaato.github.io/Synth/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&display=swap" rel="stylesheet">
@@ -56,8 +63,8 @@
   #startMsg{color:#ffb4a8;font-size:14px;max-width:40ch;min-height:20px}
 
   .drawer{position:fixed;top:0;right:0;bottom:0;width:min(380px,100%);background:var(--bg);color:var(--ink);padding:16px;overflow:auto;
-          transform:translateX(100%);transition:transform .25s;z-index:10}
-  .drawer.open{transform:none;box-shadow:-12px 0 40px rgba(0,0,0,.35)}
+          transform:translateX(100%);visibility:hidden;transition:transform .25s,visibility 0s .25s;z-index:10}
+  .drawer.open{transform:none;visibility:visible;transition:transform .25s;box-shadow:-12px 0 40px rgba(0,0,0,.35)}
   .drawer header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
   .drawer h2{font:700 17px var(--display);margin:0}
   .close{background:none;border:0;font-size:26px;line-height:1;color:var(--mute);padding:4px 10px}
@@ -107,21 +114,21 @@
     <svg class="on" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg>
     <svg class="off" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
   </button>
-  <button class="icon" id="menuBtn" aria-label="Abrir menu" title="Alfabeto e treino">
+  <button class="icon" id="menuBtn" aria-label="Abrir menu" aria-expanded="false" aria-controls="drawer" title="Alfabeto e treino">
     <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
   </button>
 </div>
 
-<div class="toast" id="toast" hidden></div>
+<div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
 
 <div class="start" id="startWrap">
   <h1>Libras ao vivo</h1>
   <p>Faça uma letra do alfabeto manual e ouça o nome dela.</p>
   <button class="primary" id="start">Ligar a câmera</button>
-  <div id="startMsg"></div>
+  <div id="startMsg" role="status" aria-live="polite"></div>
 </div>
 
-<aside class="drawer" id="drawer" aria-label="Menu">
+<aside class="drawer" id="drawer" aria-label="Menu" aria-hidden="true" inert>
   <header><h2>Alfabeto e treino</h2><button class="close" id="closeBtn" aria-label="Fechar">×</button></header>
 
   <div class="card">
@@ -154,7 +161,7 @@
         <button class="ghost off" id="clearOne">Apagar essa</button>
         <button class="ghost off" id="clearAll">Apagar tudo</button>
       </div>
-      <div id="calMsg"></div>
+      <div id="calMsg" role="status" aria-live="polite"></div>
     </details>
   </div>
 </aside>
@@ -208,13 +215,26 @@ const LINKS = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[0,9],[9,10],[10,
 let tracker, running = false, busy = false;
 let sel = "A", shown = null, cand = null, count = 0;
 let samples = {};
-let recLeft = 0, recLetter = null, lastVec = null;
-let target = null, score = 0, locked = false;
+let recLeft = 0, recLetter = null, lastVec = null, recTimer = null;
+let target = null, score = 0, locked = false, trainTimer = null;
 let voice = null, voiceOn = true;
-let buf = [], lockUntil = 0, blockedPose = null;
+let buf = [], lockUntil = 0, blockedPose = null, blockedUntil = 0;
 
 const KEY = "libras-samples-v2";
-try { samples = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { samples = {}; }
+// O que está salvo pode estar corrompido ou de uma versão antiga: só entram
+// letras conhecidas com vetores de 21 pontos x 3 coordenadas, todos números.
+// Sem isso, um valor inválido vira NaN nas distâncias e quebra o reconhecimento.
+function saneSamples(raw) {
+  const out = {};
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return out;
+  for (const L of LETTERS) {
+    if (!Array.isArray(raw[L])) continue;
+    const good = raw[L].filter(v => Array.isArray(v) && v.length === 63 && v.every(x => Number.isFinite(x)));
+    if (good.length) out[L] = good.slice(-120);
+  }
+  return out;
+}
+try { samples = saneSamples(JSON.parse(localStorage.getItem(KEY))); } catch { samples = {}; }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(samples)); } catch {} };
 
 function toast(text) { const t = $("toast"); t.hidden = !text; t.textContent = text || ""; }
@@ -226,7 +246,10 @@ function pickVoice() {
 }
 if ("speechSynthesis" in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
 
-function say(text) {
+// Voz desligada é silêncio, inclusive ao tocar numa letra da grade. Só o
+// botão "Ouvir" força (force), porque ali a pessoa pediu para ouvir.
+function say(text, force = false) {
+  if (!voiceOn && !force) return;
   if (!("speechSynthesis" in window)) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
@@ -286,7 +309,14 @@ async function start() {
     loop();
   } catch (e) {
     console.error(e);
-    toast("A câmera abriu, mas o leitor de mãos não carregou. Verifique a internet e recarregue.");
+    // Sem leitor de mãos não há o que fazer com a câmera ligada: desliga,
+    // volta para a tela inicial e deixa tentar de novo sem recarregar.
+    if (video.srcObject) for (const t of video.srcObject.getTracks()) t.stop();
+    video.srcObject = null;
+    toast("");
+    $("startWrap").hidden = false;
+    $("startMsg").textContent = "A câmera abriu, mas o leitor de mãos não carregou. Verifique a internet e tente de novo.";
+    $("start").disabled = false; $("start").textContent = "Tentar de novo";
   }
 }
 
@@ -473,8 +503,18 @@ function pushBuf(h, pose, now) {
 function commit(L) {
   lockUntil = performance.now() + 2000;
   blockedPose = BASE[L] === "V" ? null : BASE[L];
+  // O bloqueio da pose base evita a letra base disparar logo após a de
+  // movimento, mas expira: segurar a pose de propósito tem que valer depois.
+  blockedUntil = lockUntil + 3000;
   buf.length = 0; cand = null; count = 0;
   shown = L; onLetter(L);
+}
+
+// true se a pose ainda está bloqueada; ao expirar, limpa o bloqueio.
+function poseBlocked(pose, now) {
+  if (!pose || !blockedPose) return false;
+  if (now > blockedUntil) { blockedPose = null; return false; }
+  return pose === blockedPose;
 }
 
 /* ---------- Resultado de cada quadro ---------- */
@@ -510,10 +550,8 @@ function onResults(res) {
   // Mão se mexendo numa posição que pode virar letra com movimento: espera terminar
   if (MOTION_BASES.has(pose) && motionEnergy(buf, now) > 0.45) { cand = null; count = 0; return; }
 
-  if (pose && blockedPose) {
-    if (pose === blockedPose) { cand = null; count = 0; return; }
-    blockedPose = null;
-  }
+  if (poseBlocked(pose, now)) { cand = null; count = 0; return; }
+  if (pose && blockedPose) blockedPose = null;
   feed(pose);
 }
 
@@ -557,7 +595,12 @@ function onLetter(L) {
       $("hud").classList.add("ok");
       renderScore();
       if (voiceOn) say(`Acertou! ${SAY[L]}`);
-      setTimeout(() => { locked = false; $("hud").classList.remove("ok"); nextTarget(); }, 1600);
+      // Guardado para o "Parar" cancelar: sem isso, parar durante a pausa
+      // do acerto fazia o treino renascer invisível (alvo novo, pill oculta).
+      trainTimer = setTimeout(() => {
+        trainTimer = null; locked = false; $("hud").classList.remove("ok");
+        if (target) nextTarget();
+      }, 1600);
     }
     return;
   }
@@ -566,14 +609,20 @@ function onLetter(L) {
 
 /* ---------- Alfabeto e detalhes ---------- */
 function renderGrid() {
-  const g = $("grid"); g.innerHTML = "";
+  const g = $("grid");
+  // Reconstruir a grade não pode jogar o foco de quem navega por teclado para o body
+  const focused = document.activeElement && g.contains(document.activeElement)
+    ? document.activeElement.dataset.letter : null;
+  g.innerHTML = "";
   for (const L of LETTERS) {
     const b = document.createElement("button");
     b.textContent = L;
+    b.dataset.letter = L;
     b.setAttribute("aria-label", `Letra ${L}`);
     b.className = [L === sel && "sel", L === shown && "live", samples[L] && samples[L].length && "cal", MOVE.has(L) && "mv"].filter(Boolean).join(" ");
     b.onclick = () => { sel = L; say(SAY[L]); renderGrid(); renderDetail(); };
     g.appendChild(b);
+    if (L === focused) b.focus({ preventScroll: true });
   }
 }
 
@@ -584,7 +633,7 @@ function renderDetail() {
     ? `Letra com movimento. Ela começa na posição do ${BASE[sel]}.`
     : n ? "Você já ensinou esta letra ao sistema." : "";
 }
-$("dPlay").onclick = () => say(SAY[sel]);
+$("dPlay").onclick = () => say(SAY[sel], true);
 
 /* ---------- Treino ---------- */
 function nextTarget() {
@@ -599,10 +648,13 @@ function renderScore() { $("score").textContent = score ? ` · ${score}` : ""; }
 
 $("train").onclick = () => {
   if (target) {
-    target = null; $("trainPill").hidden = true; $("train").textContent = "Começar";
+    target = null; locked = false;
+    clearTimeout(trainTimer); trainTimer = null;
+    $("hud").classList.remove("ok");
+    $("trainPill").hidden = true; $("train").textContent = "Começar";
   } else {
     score = 0; renderScore(); $("trainPill").hidden = false; $("train").textContent = "Parar";
-    $("drawer").classList.remove("open");
+    closeDrawer();
     nextTarget();
   }
 };
@@ -612,18 +664,45 @@ $("rec").onclick = () => {
   if (!running) { $("calMsg").textContent = "Ligue a câmera primeiro."; return; }
   const L = BASE[sel] || sel;   // letras com movimento treinam a posição base
   $("calMsg").textContent = `Prepare o sinal da letra ${L}… gravando em 2 segundos.`;
-  setTimeout(() => {
+  clearTimeout(recTimer);
+  recTimer = setTimeout(() => {
+    recTimer = null;
     if (!lastVec) { $("calMsg").textContent = "Não achei sua mão. Tente de novo com a mão visível."; return; }
     recLetter = L; recLeft = 30;
   }, 2000);
 };
-$("clearOne").onclick = () => { const L = BASE[sel] || sel; delete samples[L]; save(); renderGrid(); renderDetail(); $("calMsg").textContent = `Letra ${L} apagada.`; };
-$("clearAll").onclick = () => { samples = {}; save(); renderGrid(); renderDetail(); $("calMsg").textContent = "Tudo apagado."; };
+// Apagar durante a gravação (ou nos 2s antes dela) cancela a gravação:
+// senão os quadros seguintes recriavam a letra que a pessoa acabou de apagar.
+function cancelRec() { clearTimeout(recTimer); recTimer = null; recLeft = 0; recLetter = null; }
+$("clearOne").onclick = () => { const L = BASE[sel] || sel; cancelRec(); delete samples[L]; save(); renderGrid(); renderDetail(); $("calMsg").textContent = `Letra ${L} apagada.`; };
+$("clearAll").onclick = () => { cancelRec(); samples = {}; save(); renderGrid(); renderDetail(); $("calMsg").textContent = "Tudo apagado."; };
 
 /* ---------- Menu ---------- */
-$("menuBtn").onclick = () => $("drawer").classList.add("open");
-$("closeBtn").onclick = () => $("drawer").classList.remove("open");
-addEventListener("keydown", e => { if (e.key === "Escape") $("drawer").classList.remove("open"); });
+// Fechado, o drawer sai da ordem de tabulação e da árvore de acessibilidade
+// (inert + aria-hidden + visibility), não só da tela. Ao abrir, o foco entra
+// nele; ao fechar (botão, Escape ou começar o treino), volta para o menu.
+function openDrawer() {
+  const d = $("drawer");
+  d.inert = false;
+  d.removeAttribute("aria-hidden");
+  d.classList.add("open");
+  $("menuBtn").setAttribute("aria-expanded", "true");
+  $("closeBtn").focus({ preventScroll: true });
+}
+function closeDrawer() {
+  const d = $("drawer");
+  if (d.contains(document.activeElement)) $("menuBtn").focus({ preventScroll: true });
+  d.classList.remove("open");
+  d.inert = true;
+  d.setAttribute("aria-hidden", "true");
+  $("menuBtn").setAttribute("aria-expanded", "false");
+}
+$("menuBtn").onclick = openDrawer;
+$("closeBtn").onclick = closeDrawer;
+addEventListener("keydown", e => {
+  if (e.key === "Escape" && $("drawer").classList.contains("open")) closeDrawer();
+});
+closeDrawer();
 
 $("start").onclick = start;
 renderGrid(); renderDetail();
