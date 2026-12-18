@@ -6,6 +6,8 @@ Aplicativo web que reconhece o alfabeto manual de Libras pela câmera, mostra a 
 
 ![Web Speech API](https://img.shields.io/badge/Web Speech API-voz-blue?style=flat)
 
+![Tela inicial do Synth — Libras ao vivo](synth-home.png)
+
 ## 📋 Sobre
 
 O Synth usa a câmera do computador ou do celular para acompanhar os pontos da mão em tempo real e classificar o sinal feito. Quando uma letra é reconhecida com estabilidade, ela aparece em destaque na tela e é falada em voz alta pela síntese de voz do navegador.
