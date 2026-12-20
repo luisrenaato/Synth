@@ -147,3 +147,12 @@ Protótipo funcional e em evolução, com reconhecimento, treino e calibração 
 2. **Cena (30s):** ligue a câmera, faça uma letra estática e segure — o esqueleto de 21 pontos aparece, a letra é confirmada e a voz fala. Depois faça uma letra com movimento (J ou Z), desenhando amplo.
 3. **Treino (10s):** abra o modo treino: o sistema sorteia a letra e confere o seu sinal, então dá para praticar o alfabeto inteiro vendo onde erra.
 4. **Limite honesto (10s):** é protótipo de alfabeto manual, não tradutor de Libras; luz fraca e pares parecidos (D×G, U×R, T×W) ainda pedem calibração pessoal.
+
+## ❓ Perguntas frequentes
+
+- **Precisa instalar alguma coisa?** Não há build: sirva a página (Live Server, por exemplo), porque a câmera não abre em `file://`. A primeira abertura precisa de internet para carregar MediaPipe Hands e a fonte Outfit de CDN.
+- **O vídeo da câmera sai do aparelho?** Não: a câmera é pedida só com vídeo, sem áudio, e o reconhecimento roda no próprio navegador. As amostras de calibração ficam salvas no navegador de quem gravou.
+- **Por que a letra demora um instante para confirmar?** A confirmação pede a mesma pose por 10 quadros seguidos, para não registrar o meio do gesto como se fosse a letra.
+- **E as letras com movimento?** Ç, H, J, K e Z são confirmadas pela trajetória: comece pela pose base e desenhe o movimento amplo e sem pressa.
+- **Uma letra confunde sempre com outra. E agora?** Os pares difíceis são D×G, U×R e T×W. Grave amostras do seu jeito de fazer a letra na calibração pessoal e teste de novo.
+- **Isso traduz Libras?** Não: é um protótipo de alfabeto manual (datilologia). Sinais de palavras e frases têm gramática própria e estão fora do escopo.
