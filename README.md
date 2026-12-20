@@ -114,6 +114,29 @@ Se a câmera não abrir, teste o `teste-camera.html` do mesmo jeito para isolar 
 
 ---
 
+---
+
+## 🎯 Como usar bem (passo a passo)
+
+1. **Ligue a câmera** e deixe a mão inteira dentro do quadro, com luz de frente — o esqueleto de 21 pontos desenhado sobre o vídeo confirma que a mão foi encontrada.
+2. **Faça a letra e segure um instante.** A confirmação pede a mesma pose por 10 quadros seguidos; se você trocar rápido demais, o sistema entende que ainda está no meio do gesto.
+3. **Nas letras com movimento (Ç, H, J, K, Z)**, comece pela pose base e faça o desenho amplo e sem pressa — é a trajetória, e não a pose parada, que confirma a letra.
+4. **Se uma letra confunde sempre com outra** (os pares difíceis são D×G, U×R e T×W), abra a calibração, grave as amostras do seu jeito de fazer aquela letra e teste de novo: a partir daí vale a comparação com as suas amostras.
+5. **No modo treino**, o sistema sorteia a letra e confere o seu sinal — é o jeito de praticar o alfabeto inteiro e ver onde você erra, com a voz falando cada acerto.
+
+## 🔒 Privacidade
+
+- A câmera é pedida **só com vídeo, sem áudio** (`audio: false`), e o reconhecimento roda no próprio navegador.
+- As amostras da calibração pessoal ficam salvas **no navegador de quem gravou** (até 120 por letra) — não são enviadas para servidor nenhum; apagar os dados do site apaga as amostras junto.
+- Para funcionar, a página carrega o MediaPipe Hands e a fonte Outfit de CDN pública (jsDelivr e Google Fonts), então a primeira abertura precisa de internet.
+
+## ⚠️ Limites conhecidos
+
+- É um protótipo de **alfabeto manual** (datilologia), não um tradutor de Libras: sinais de palavras e frases têm gramática própria e não estão no escopo.
+- Luz fraca, mão cortada no quadro ou fundo muito movimentado derrubam a qualidade dos pontos e, com ela, o reconhecimento.
+- Pares parecidos (D×G, U×R, T×W) dependem de detalhe fino de posição — a calibração pessoal é o caminho previsto para esses casos.
+- A voz usa a síntese do navegador; a qualidade e o idioma dependem das vozes instaladas no aparelho.
+
 ## 📌 Status
 
 Protótipo funcional e em evolução, com reconhecimento, treino e calibração pessoal operando no navegador.
