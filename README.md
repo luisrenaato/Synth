@@ -140,3 +140,10 @@ Se a câmera não abrir, teste o `teste-camera.html` do mesmo jeito para isolar 
 ## 📌 Status
 
 Protótipo funcional e em evolução, com reconhecimento, treino e calibração pessoal operando no navegador.
+
+## 🎤 Roteiro de apresentação (1 minuto)
+
+1. **Problema (10s):** quem está aprendendo o alfabeto manual de Libras treina sozinho e não sabe se a pose está certa.
+2. **Cena (30s):** ligue a câmera, faça uma letra estática e segure — o esqueleto de 21 pontos aparece, a letra é confirmada e a voz fala. Depois faça uma letra com movimento (J ou Z), desenhando amplo.
+3. **Treino (10s):** abra o modo treino: o sistema sorteia a letra e confere o seu sinal, então dá para praticar o alfabeto inteiro vendo onde erra.
+4. **Limite honesto (10s):** é protótipo de alfabeto manual, não tradutor de Libras; luz fraca e pares parecidos (D×G, U×R, T×W) ainda pedem calibração pessoal.
