@@ -156,3 +156,4 @@ Protótipo funcional e em evolução, com reconhecimento, treino e calibração 
 - **E as letras com movimento?** Ç, H, J, K e Z são confirmadas pela trajetória: comece pela pose base e desenhe o movimento amplo e sem pressa.
 - **Uma letra confunde sempre com outra. E agora?** Os pares difíceis são D×G, U×R e T×W. Grave amostras do seu jeito de fazer a letra na calibração pessoal e teste de novo.
 - **Isso traduz Libras?** Não: é um protótipo de alfabeto manual (datilologia). Sinais de palavras e frases têm gramática própria e estão fora do escopo.
+- **E a acessibilidade?** O HUD usa `aria-live="polite"`, os botões de voz/menu/fechar e cada letra do alfabeto têm `aria-label` (o de voz também `aria-pressed`), e `prefers-reduced-motion` desliga as transições — tudo conferido em `index.html`. Limite honesto: ainda não foi testado com usuário de leitor de tela, e o reconhecimento em si depende de enxergar a própria mão no quadro.
